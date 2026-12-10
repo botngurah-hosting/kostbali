@@ -113,7 +113,6 @@ async function TP() {
   if (!km) return toast('Pilih kamar dulu', true);
   if (kamarTerisi(km, kos)) return toast('Kamar ' + km + ' sudah terisi, pilih kamar lain', true);
   if (!n) return toast('Isi nama penyewa', true);
-  if (P.some(p => p.n == n && p.st != 'Keluar')) return toast('Nama ' + n + ' sudah dipakai penyewa aktif, bedakan namanya', true);
   if (!mulai) return toast('Isi tanggal mulai menyewa', true);
   const tipe = $('pt_tipe').value, dur = Math.max(1, Math.floor(+$('pt_dur').value || 1)), jamMulai = $('pt_jm').value;
   const kamarT = K.find(k => k.nm == km && (k.kos || 'Bina Asri') == kos);
@@ -157,7 +156,6 @@ async function SE2() {
   if (st == 'Aktif' && kamarTerisi(km, kos, eid)) return toast('Kamar ' + km + ' sudah terisi penyewa lain', true);
   const lama = P[eid];
   const lamaKos = lama.kos || (K.find(k => k.nm == lama.km) || {}).kos || 'Bina Asri';
-  if (n != lama.n && ada(n)) return toast('Nama ' + n + ' sudah dipakai penyewa lain', true);
   let kt = ktTmp;
   const f = $('e5').files[0];
   if (f) {
