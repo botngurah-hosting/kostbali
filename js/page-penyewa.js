@@ -5,7 +5,7 @@ PAGES.p = {
     <div class="grid lg:grid-cols-3 gap-4 mt-4 items-start">
       <div class="card lg:sticky lg:top-6">
         <b>Tambah penyewa</b>
-        <label class="lbl">Pilih kamar</label><select id="pk" class="inp"></select>
+        <label class="lbl">Pilih kos</label><select id="pk_kos" class="inp" onchange="isiPilihanKamar()"></select><label class="lbl">Pilih kamar</label><select id="pk" class="inp"></select>
         <label class="lbl">Nama penyewa</label><input id="pn" class="inp" />
         <label class="lbl">No HP (boleh kosong)</label><input id="ph" class="inp" />
         <label class="lbl">Tanggal mulai menyewa</label><input id="pm" type="date" class="inp" oninput="ubahTipe()" />
@@ -103,6 +103,27 @@ function ubahTipe() {
   $('pt_dl').textContent = 'Durasi (' + ({ jam: 'jam', hari: 'hari' }[tipe] || '') + ')';
   const s = hitungSelesai(tipe, $('pm').value, $('pt_jm').value, $('pt_dur').value);
   $('pt_sel').textContent = s ? 'Selesai: ' + s : '';
+}
+
+// Isi pilihan kos, lalu kamar hanya dari kos yang dipilih
+function isiPilihanKamar(pilihKos, pilihNilai) {
+  const kosEl = $('pk_kos'), pk = $('pk');
+  if (!kosEl || !pk) return;
+  const daftarKos = [...new Set(K.map(k => k.kos || 'Bina Asri'))];
+  const kosPilih = pilihKos || kosEl.value || daftarKos[0] || '';
+  kosEl.innerHTML = daftarKos.map(k => `<option value='${esc(k)}' ${k == kosPilih ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  const kamarKos = K.filter(k => (k.kos || 'Bina Asri') == kosPilih);
+  pk.innerHTML = kamarKos.length
+    ? kamarKos.map(k => { const penuh = kamarTerisi(k.nm, kosPilih); return `<option value='${esc(kosPilih + '|' + k.nm)}' ${penuh ? 'disabled' : ''}>Kamar ${esc(k.nm)} - ${rp(k.h)}${penuh ? ' (terisi)' : ''}</option>`; }).join('')
+    : `<option value=''>Belum ada kamar di kos ini</option>`;
+  if (pilihNilai && [...pk.options].some(o => o.value == pilihNilai)) pk.value = pilihNilai;
+  else { const kosong = kamarKos.find(k => !kamarTerisi(k.nm, kosPilih)); if (kosong) pk.value = kosPilih + '|' + kosong.nm; }
+}
+
+// Pilih kos dan kamar sekaligus, misalnya dari tombol Tambah penyewa di beranda
+function pilihKamar(nilai) {
+  const kos = String(nilai).split('|')[0];
+  isiPilihanKamar(kos, nilai);
 }
 
 let KT_SEWA_ULANG = '';  // foto KTP dari penyewa lama, dipakai saat sewa lagi
