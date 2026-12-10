@@ -199,7 +199,7 @@ function detailKamar(i) {
     `<h4 class='font-bold mt-4 text-sm'>Riwayat penyewa</h4><ul class='list-disc ml-5'>${daftarLalu}</ul>` +
     `<div class='flex gap-2 mt-5'>` +
     `<button onclick='tutup()' class='btn flex-1 bg-slate-100'>Tutup</button>` +
-    `<button onclick="tutup();T('p');$('pk').value='${esc(kosK + '|' + k.nm)}'" class='btn flex-1 bg-green-600 text-white'>+ Tambah penyewa</button>` +
+    `<button onclick="tutup();T('p');pilihKamar('${esc(kosK + '|' + k.nm)}')" class='btn flex-1 bg-green-600 text-white'>+ Tambah penyewa</button>` +
     `</div>`
   );
 }
