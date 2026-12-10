@@ -103,7 +103,6 @@ async function setujuiCalon(id) {
   if (!c) return;
   const kamarCek = K.find(k => k.nm == c.km && (k.kos || 'Bina Asri') == c.kos);
   if (hargaCalonKosong(c, kamarCek)) return toast('Harga kamar untuk tipe sewa ini belum diisi di menu Kamar', true);
-  if (ada(c.n)) return toast('Nama ' + c.n + ' sudah dipakai penyewa lain. Tolak dulu atau ubah nama penyewa lama.', true);
   const kamar = K.find(k => k.nm == c.km && (k.kos || 'Bina Asri') == c.kos);
   if (!kamar) return toast('Kamar ' + c.km + ' di ' + c.kos + ' tidak ditemukan', true);
   const terisi = P.some(p => p.st == 'Aktif' && p.km == c.km && (!p.kos || p.kos == c.kos));
@@ -128,7 +127,6 @@ async function setujuiCalon(id) {
 async function prosesSetuju(id) {
   const c = CL.find(x => x.id == id);
   if (!c) return;
-  if (ada(c.n)) return toast('Nama ' + c.n + ' sudah dipakai penyewa lain', true);
   const fx = ambilFx('fx_c');
   try {
     if (!(await hapusCalonServer(id))) return;
