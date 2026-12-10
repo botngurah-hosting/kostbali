@@ -85,12 +85,7 @@ function rKamar() {
     lk.innerHTML = (r.kosong ? `<div class='card text-center text-sm text-slate-500'>Tidak ada kamar yang cocok.</div>` : (r.tabel ? tabel : `<div class='grid sm:grid-cols-2 gap-3'>${kartu}</div>`)) + r.lagi;
   }
   // Pilihan kamar di form penyewa ikut diperbarui di sini
-  const pk = $('pk'), lama = pk.value;
-  pk.innerHTML = K.length
-    ? K.map(k => { const penuh = kamarTerisi(k.nm, k.kos); return `<option value='${esc((k.kos || 'Bina Asri') + '|' + k.nm)}' ${penuh ? 'disabled' : ''}>${esc(k.kos || 'Bina Asri')} - Kamar ${esc(k.nm)} - ${rp(k.h)}${penuh ? ' (terisi)' : ''}</option>`; }).join('')
-    : `<option value=''>Belum ada kamar</option>`;
-  if (lama && K.find(k => (k.kos || 'Bina Asri') + '|' + k.nm == lama && !kamarTerisi(k.nm, k.kos))) pk.value = lama;
-  else { const kosong = K.find(k => !kamarTerisi(k.nm, k.kos)); pk.value = kosong ? (kosong.kos || 'Bina Asri') + '|' + kosong.nm : ''; }
+  isiPilihanKamar();
 }
 
 async function TK() {
