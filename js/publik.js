@@ -179,9 +179,7 @@ function detailKamarPublik(i) {
   TIPE_AKTIF = 'bulan';
   const nomorWA = WA_DATA[k.kos] || '';
   const tambah = fasTambahan(k);
-  const blokTambah = tambah.length
-    ? `<button type='button' onclick="$('boxTambah').classList.toggle('hidden')" class='btn w-full bg-slate-100 text-slate-700 mt-5'>+ Tambah fasilitas lain</button><div id='boxTambah' class='hidden mt-2 space-y-1'>` + tambah.map(f => `<label class='flex items-center gap-2 text-sm'><input type='checkbox' class='fas_tambah' value='${esc(f.n)}' onchange='hitungTambahan()'><span>${esc(f.n)}</span></label>`).join('') + `</div>`
-    : `<p class='text-xs text-slate-400 mt-5'>Belum ada fasilitas tambahan yang tersedia.</p>`;
+  const blokTambah = '';
   const btnSekarang = k.terisi ? '' : `<button type='button' id='tombolSekarang' onclick='pesanSekarang(this)' class='btn w-full bg-blue-600 text-white mt-5'>Pesan Sekarang</button>`;
   const blokKetik = `<h4 class='font-bold mt-5 text-sm'>Data pemesan</h4><label class='lbl'>Nama Anda</label><input id='fNama' class='inp' maxlength='80' oninput='hitungTambahan()'><label class='lbl'>No HP / WhatsApp Anda</label><input id='fHp' type='tel' class='inp' maxlength='30' oninput='hitungTambahan()'>`;
   const status = k.terisi
