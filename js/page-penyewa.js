@@ -48,13 +48,13 @@ function rPenyewa() {
     selKosP.value = pilihLama;
   }
   const lp = $('lp');
-  if (!P.some(p => p.st != 'Keluar' || G.some(g => g.n == p.n && g.s == 'K'))) {
+  if (!P.length) {
     lp.innerHTML = `<div class='card text-center text-sm text-slate-500 sm:col-span-2'>Belum ada penyewa aktif.</div>`;
     return;
   }
   const sisaP = p => G.filter(g => g.n == p.n && g.km == p.km && g.s == 'K' && tagihanMilik_(g, p) === p).reduce((a, g) => a + (g.j - g.u), 0);
   const kosP = p => p.kos || (K.find(k => k.nm == p.km) || {}).kos || 'Bina Asri';
-  const r = dfPakai('p', P.map((p, i) => ({ p: p, i: i })).filter(o => o.p.st != 'Keluar' || sisaP(o.p) > 0),
+  const r = dfPakai('p', P.map((p, i) => ({ p: p, i: i })),
     o => o.p.n + ' ' + o.p.km + ' ' + (o.p.hp || '') + ' ' + kosP(o.p),
     (o, f) => f == 'kos' ? kosP(o.p) : o.p.st);
   const kartu = r.l.map(({ p, i }) => {
