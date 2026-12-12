@@ -84,8 +84,9 @@ function rKamar() {
     }));
     lk.innerHTML = (r.kosong ? `<div class='card text-center text-sm text-slate-500'>Tidak ada kamar yang cocok.</div>` : (r.tabel ? tabel : `<div class='grid sm:grid-cols-2 gap-3'>${kartu}</div>`)) + r.lagi;
   }
-  // Pilihan kamar di form penyewa ikut diperbarui di sini
-  isiPilihanKamar();
+  // Pilihan kamar di form penyewa ikut diperbarui, kecuali jika sudah ada isian yang belum disimpan
+  const adaIsianBelumSimpan = pkDiubahUser || ($('pn') && $('pn').value.trim()) || ($('ph') && $('ph').value.trim());
+  if (!adaIsianBelumSimpan) isiPilihanKamar();
 }
 
 async function TK() {
