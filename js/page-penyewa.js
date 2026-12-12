@@ -5,7 +5,7 @@ PAGES.p = {
     <div class="grid lg:grid-cols-3 gap-4 mt-4 items-start">
       <div class="card lg:sticky lg:top-6">
         <b>Tambah penyewa</b>
-        <label class="lbl">Pilih kos</label><select id="pk_kos" class="inp" onchange="isiPilihanKamar()"></select><label class="lbl">Pilih kamar</label><select id="pk" class="inp"></select>
+        <label class="lbl">Pilih kos</label><select id="pk_kos" class="inp" onchange="isiPilihanKamar(this.value)"></select><label class="lbl">Pilih kamar</label><select id="pk" class="inp" onchange="pkDiubahUser = true"></select>
         <label class="lbl">Nama penyewa</label><input id="pn" class="inp" />
         <label class="lbl">No HP (boleh kosong)</label><input id="ph" class="inp" />
         <label class="lbl">Tanggal mulai menyewa</label><input id="pm" type="date" class="inp" oninput="ubahTipe()" />
@@ -54,7 +54,8 @@ function rPenyewa() {
   }
   const sisaP = p => G.filter(g => g.n == p.n && g.km == p.km && g.s == 'K' && tagihanMilik_(g, p) === p).reduce((a, g) => a + (g.j - g.u), 0);
   const kosP = p => p.kos || (K.find(k => k.nm == p.km) || {}).kos || 'Bina Asri';
-  const r = dfPakai('p', P.map((p, i) => ({ p: p, i: i })),
+  const urut = P.map((p, i) => ({ p: p, i: i })).sort((a, b) => String(a.p.km).localeCompare(String(b.p.km), 'id', { numeric: true }));
+  const r = dfPakai('p', urut,
     o => o.p.n + ' ' + o.p.km + ' ' + (o.p.hp || '') + ' ' + kosP(o.p),
     (o, f) => f == 'kos' ? kosP(o.p) : o.p.st);
   const kartu = r.l.map(({ p, i }) => {
@@ -107,7 +108,7 @@ function ubahTipe() {
 
 // Isi pilihan kos, lalu kamar hanya dari kos yang dipilih
 function isiPilihanKamar(pilihKos, pilihNilai) {
-  const kosEl = $('pk_kos'), pk = $('pk');
+  const kosEl = $('pk_kos'), pk = $('pk'), sebelumnya = pk ? pk.value : '';
   if (!kosEl || !pk) return;
   const daftarKos = [...new Set(K.map(k => k.kos || 'Bina Asri'))];
   const kosPilih = pilihKos || kosEl.value || daftarKos[0] || '';
@@ -117,6 +118,7 @@ function isiPilihanKamar(pilihKos, pilihNilai) {
     ? kamarKos.map(k => { const penuh = kamarTerisi(k.nm, kosPilih); return `<option value='${esc(kosPilih + '|' + k.nm)}' ${penuh ? 'disabled' : ''}>Kamar ${esc(k.nm)} - ${rp(k.h)}${penuh ? ' (terisi)' : ''}</option>`; }).join('')
     : `<option value=''>Belum ada kamar di kos ini</option>`;
   if (pilihNilai && [...pk.options].some(o => o.value == pilihNilai)) pk.value = pilihNilai;
+  else if (sebelumnya && [...pk.options].some(o => o.value == sebelumnya && !o.disabled)) pk.value = sebelumnya;
   else { const kosong = kamarKos.find(k => !kamarTerisi(k.nm, kosPilih)); if (kosong) pk.value = kosPilih + '|' + kosong.nm; }
 }
 
@@ -127,6 +129,7 @@ function pilihKamar(nilai) {
 }
 
 let KT_SEWA_ULANG = '';  // foto KTP dari penyewa lama, dipakai saat sewa lagi
+let pkDiubahUser = false;  // true jika pilihan kamar sudah diubah tapi belum disimpan
 let fdTmp = '';  // foto diri saat edit penyewa
 
 async function TP() {
@@ -157,6 +160,7 @@ async function TP() {
   $('ph').value = '';
   $('pf').value = '';
   $('pfd').value = '';
+  pkDiubahUser = false;
   commit();
   toast('Penyewa ' + n + ' tersimpan');
 }
