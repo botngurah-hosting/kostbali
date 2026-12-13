@@ -120,7 +120,7 @@ function rDatabase() {
       keluar ? `<button onclick='hapusTagihan(${id})' class='text-xs font-semibold text-red-600'>Hapus</button>` : `<span class='text-xs text-slate-500'>Penyewa aktif</span>`
     ].join('');
     return [
-      esc(g.n),
+      `<span class='block max-w-[10rem] break-words whitespace-normal' title='${esc(g.n)}'>${esc(g.n)}</span>`,
       esc(g.km || '-'),
       p && p.mulai ? esc(fTgl(p.mulai)) : '-',
       p && p.tglKeluar ? esc(fTgl(p.tglKeluar)) : '-',
@@ -135,5 +135,5 @@ function rDatabase() {
     ];
   });
   const nav = urut.length > DB_PER ? `<div class='flex items-center justify-between gap-2 mt-3 text-sm'><button onclick='DB_HAL--;rDatabase()' ${DB_HAL <= 1 ? 'disabled' : ''} class='btn bg-slate-100 disabled:opacity-40'>&larr; Sebelumnya</button><span class='text-xs text-slate-500'>Halaman ${DB_HAL} dari ${totalHal}</span><button onclick='DB_HAL++;rDatabase()' ${DB_HAL >= totalHal ? 'disabled' : ''} class='btn bg-slate-100 disabled:opacity-40'>Berikutnya &rarr;</button></div>` : '';
-  el.innerHTML = `<div class='overflow-x-auto'><table class='w-max min-w-full text-sm'><thead><tr>${kolom.map((h, i) => `<th class='text-left p-2 border-b text-xs text-slate-500 bg-white ${i ? '' : 'sticky left-0 z-10'}'>${h}</th>`).join('')}</tr></thead><tbody>${baris.map(r => `<tr>${r.map((c, i) => `<td class='p-2 border-b whitespace-nowrap ${i ? '' : 'sticky left-0 bg-white z-10'}'>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${nav}`;
+  el.innerHTML = `<div class='overflow-x-auto'><table class='w-max min-w-full text-sm'><thead><tr>${kolom.map((h, i) => `<th class='text-left p-2 border-b text-xs font-semibold text-slate-600 bg-slate-50 ${i ? '' : 'sticky left-0 z-10'}'>${h}</th>`).join('')}</tr></thead><tbody>${baris.map(r => `<tr class='hover:bg-slate-50'>${r.map((c, i) => `<td class='p-2 border-b border-slate-100 align-top ${i ? 'whitespace-nowrap' : 'sticky left-0 bg-white z-10'}'>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${nav}`;
 }
