@@ -57,7 +57,9 @@ async function muatCalon() {
 }
 
 async function hapusCalonServer(id) {
-  const r = await api({ action: 'calonHapus', token: TOKEN, id: id });
+  tampilLoading(true, 'Menghapus calon penyewa...');
+  let r;
+  try { r = await api({ action: 'calonHapus', token: TOKEN, id: id }); } finally { tampilLoading(false); }
   if (r.auth === false) { keluarLogin('Sesi habis, silakan login lagi.'); return false; }
   if (!r.ok) throw new Error(r.error || 'Gagal menghapus calon');
   CL = CL.filter(c => c.id != id);
