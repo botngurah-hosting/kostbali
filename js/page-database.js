@@ -1,10 +1,12 @@
 /* ===== HALAMAN: DATABASE TAGIHAN (kode 'd') ===== */
 let DB_CARI = '';
+let DB_HAL = 1;  // halaman yang sedang tampil
+const DB_PER = 20;  // jumlah tagihan per halaman
 PAGES.d = {
   html: `
     <h2 class="text-xl lg:text-2xl font-black">Database Tagihan</h2>
     <p class="text-xs text-slate-500 mt-1">Semua tagihan, termasuk penyewa yang sudah keluar. Penyewa hanya bisa dihapus setelah tagihannya dihapus.</p>
-    <input id="dbCari" class="inp mt-3" placeholder="Cari nama, kos, kamar, atau bulan" oninput="DB_CARI=this.value;rDatabase()" />
+    <input id="dbCari" class="inp mt-3" placeholder="Cari nama, kos, kamar, atau bulan" oninput="DB_CARI=this.value;DB_HAL=1;rDatabase()" />
     <div id="ld" class="mt-4"></div>
   `,
   render: rDatabase
@@ -103,7 +105,11 @@ function rDatabase() {
     return;
   }
   const kolom = ['Nama', 'Kamar', 'Bulan', 'Tipe Sewa', 'Total', 'Sudah Dibayar', 'Sisa', 'Status', 'Tgl Lunas', 'Tgl Keluar', 'Aksi'];
-  const baris = urut.map(g => {
+  // Kolom Nama dikunci di kiri saat tabel digeser ke samping
+  const totalHal = Math.max(1, Math.ceil(urut.length / DB_PER));
+  if (DB_HAL > totalHal) DB_HAL = totalHal;
+  const mulai = (DB_HAL - 1) * DB_PER;
+  const baris = urut.slice(mulai, mulai + DB_PER).map(g => {
     const p = penyewaDariTagihan_(g);
     const keluar = !p || p.st == 'Keluar';
     const lunas = g.s == 'L';
@@ -127,5 +133,6 @@ function rDatabase() {
       aksi
     ];
   });
-  el.innerHTML = `<div class='overflow-x-auto'><table class='w-full text-sm'><thead><tr>${kolom.map(h => `<th class='text-left p-2 border-b text-xs text-slate-500'>${h}</th>`).join('')}</tr></thead><tbody>${baris.map(r => `<tr>${r.map(c => `<td class='p-2 border-b'>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const nav = urut.length > DB_PER ? `<div class='flex items-center justify-between gap-2 mt-3 text-sm'><button onclick='DB_HAL--;rDatabase()' ${DB_HAL <= 1 ? 'disabled' : ''} class='btn bg-slate-100 disabled:opacity-40'>&larr; Sebelumnya</button><span class='text-xs text-slate-500'>Halaman ${DB_HAL} dari ${totalHal}</span><button onclick='DB_HAL++;rDatabase()' ${DB_HAL >= totalHal ? 'disabled' : ''} class='btn bg-slate-100 disabled:opacity-40'>Berikutnya &rarr;</button></div>` : '';
+  el.innerHTML = `<div class='overflow-x-auto'><table class='w-max min-w-full text-sm'><thead><tr>${kolom.map((h, i) => `<th class='text-left p-2 border-b text-xs text-slate-500 bg-white ${i ? '' : 'sticky left-0 z-10'}'>${h}</th>`).join('')}</tr></thead><tbody>${baris.map(r => `<tr>${r.map((c, i) => `<td class='p-2 border-b whitespace-nowrap ${i ? '' : 'sticky left-0 bg-white z-10'}'>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${nav}`;
 }
