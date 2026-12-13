@@ -103,7 +103,15 @@ function editKos(i) {
   const k = DAFTAR_KOS_DATA[i];
   if (!k) return;
   eid = i;
-  modal(`<h3 class='font-bold text-lg'>Edit Kos</h3><label class='lbl'>Nama kos</label><input id='ek_nm' class='inp' value='${esc(k.nm)}'><label class='lbl'>Pemilik</label><input id='ek_pm' class='inp' value='${esc(k.pemilik || '')}'><label class='lbl'>Alamat</label><textarea id='ek_al' rows='2' class='inp'>${esc(k.alamat || '')}</textarea><label class='lbl'>No HP / WhatsApp kos</label><input id='ek_hp' type='tel' class='inp' value='${esc(k.hp || '')}'><label class='lbl'>Kota</label><input id='ek_kt' class='inp' value='${esc(k.kota || '')}'><label class='lbl'>Foto kos (maks 5, pilih file hanya jika ingin mengganti)</label>${[1, 2, 3, 4, 5].map(i => `<input id='ek_f${i}' type='file' accept='image/*' class='inp mt-2'>`).join('')}<div class='flex gap-2 mt-4'><button onclick='tutup()' class='btn flex-1 bg-slate-100'>Batal</button><button onclick='simpanEditKos()' class='btn flex-1 bg-green-600 text-white'>Simpan</button></div>`);
+  modal(`<h3 class='font-bold text-lg'>Edit Kos</h3><label class='lbl'>Nama kos</label><input id='ek_nm' class='inp' value='${esc(k.nm)}'><label class='lbl'>Pemilik</label><input id='ek_pm' class='inp' value='${esc(k.pemilik || '')}'><label class='lbl'>Alamat</label><textarea id='ek_al' rows='2' class='inp'>${esc(k.alamat || '')}</textarea><label class='lbl'>No HP / WhatsApp kos</label><input id='ek_hp' type='tel' class='inp' value='${esc(k.hp || '')}'><label class='lbl'>Kota</label><input id='ek_kt' class='inp' value='${esc(k.kota || '')}'><label class='lbl'>Foto kos (maks 5, pilih file hanya jika ingin mengganti)</label>${[1, 2, 3, 4, 5].map(i => `<div class='mt-3 pt-3 border-t border-slate-200'><p class='text-xs font-semibold text-slate-500'>Foto ${i}</p>${k['foto' + i] ? `<div id='ek_pv${i}' class='flex items-center gap-3 mt-2'><img src='${esc(k['foto' + i])}' class='w-20 h-20 object-cover rounded-lg border'><button type='button' onclick='ekHapusFoto(${i})' class='text-xs font-bold bg-red-600 text-white px-3 py-2 rounded-lg'>Hapus foto</button></div>` : ''}<input id='ek_f${i}' type='file' accept='image/*' class='inp mt-2'><input type='checkbox' id='ek_hapus${i}' class='hidden'></div>`).join('')}<div class='flex gap-2 mt-4'><button onclick='tutup()' class='btn flex-1 bg-slate-100'>Batal</button><button onclick='simpanEditKos()' class='btn flex-1 bg-green-600 text-white'>Simpan</button></div>`);
+}
+
+// Tandai foto untuk dihapus saat Simpan, dan sembunyikan preview-nya
+function ekHapusFoto(n) {
+  const cb = $('ek_hapus' + n);
+  if (cb) cb.checked = true;
+  const pv = $('ek_pv' + n);
+  if (pv) pv.classList.add('hidden');
 }
 
 async function simpanEditKos() {
@@ -116,7 +124,8 @@ async function simpanEditKos() {
   const f = [];
   for (const i of [1, 2, 3, 4, 5]) {
     const file = $('ek_f' + i).files[0];
-    f.push(file ? await fileFotoKos(file) : (lama['foto' + i] || ''));
+    const hapus = $('ek_hapus' + i) && $('ek_hapus' + i).checked;
+    f.push(file ? await fileFotoKos(file) : (hapus ? '' : (lama['foto' + i] || '')));
   }
   baru[eid] = { nm: nm, pemilik: $('ek_pm').value.trim(), alamat: $('ek_al').value.trim(), hp: $('ek_hp').value.trim(), kota: $('ek_kt').value.trim(), foto1: f[0], foto2: f[1], foto3: f[2], foto4: f[3], foto5: f[4] };
   if (nm != lama.nm) {
