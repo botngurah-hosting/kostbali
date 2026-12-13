@@ -9,7 +9,9 @@ async function gantiPw() {
   if (b.length < 6) return toast('Password baru minimal 6 karakter', true);
   if (b !== c) return toast('Ulangi password tidak sama', true);
   try {
-    const r = await api({ action: 'gantiPassword', token: TOKEN, lama: a, baru: b });
+    tampilLoading(true, 'Mengganti password...');
+    let r;
+    try { r = await api({ action: 'gantiPassword', token: TOKEN, lama: a, baru: b }); } finally { tampilLoading(false); }
     if (r.auth === false) { keluarLogin('Sesi habis, silakan login lagi.'); return; }
     if (!r.ok) return toast(r.error || 'Gagal ganti password', true);
     tutup();
