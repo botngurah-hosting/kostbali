@@ -172,7 +172,15 @@ function editPenyewa(i) {
   fdTmp = x.fd || '';
   const kx = x.kos || (K.find(k => k.nm == x.km) || {}).kos || 'Bina Asri';
   const opt = K.map(k => { const ks = k.kos || 'Bina Asri'; const penuh = kamarTerisi(k.nm, ks, i); return `<option value='${esc(ks + '|' + k.nm)}' ${(ks == kx && k.nm == x.km) ? 'selected' : ''} ${penuh ? 'disabled' : ''}>${esc(ks)} - Kamar ${esc(k.nm)}${penuh ? ' (terisi)' : ''}</option>`; }).join('');
-  modal(`<h3 class='font-bold text-lg'>Edit Penyewa</h3><label class='lbl'>Kamar</label><select id='e0' class='inp'>${opt}</select><label class='lbl'>Nama</label><input id='e2' class='inp' value='${esc(x.n)}'><label class='lbl'>No HP</label><input id='e4' class='inp' value='${esc(x.hp || '')}'><label class='lbl'>Tanggal mulai</label><input id='e7' type='date' class='inp' value='${esc(x.mulai || '')}'><label class='lbl'>Status</label><select id='e6' class='inp'><option value='Aktif' ${x.st == 'Aktif' ? 'selected' : ''}>Aktif</option><option value='Keluar' ${x.st == 'Keluar' ? 'selected' : ''}>Keluar</option></select><label class='lbl'>Tanggal keluar</label><input id='e10' type='date' class='inp' value='${esc(x.tglKeluar || '')}'>${x.kt ? `<img src='${x.kt}' class='w-24 rounded-xl mt-3'>` : ''}<label class='lbl'>Ganti foto KTP (opsional)</label><input id='e5' type='file' accept='image/*' class='inp'>${x.fd ? `<img src='${x.fd}' class='w-24 rounded-xl mt-3'>` : ''}<label class='lbl'>Ganti foto diri (opsional)</label><input id='e8' type='file' accept='image/*' class='inp'><div class='flex gap-2 mt-4'><button onclick='tutup()' class='btn flex-1 bg-slate-100'>Batal</button><button onclick='SE2()' class='btn flex-1 bg-green-600 text-white'>Simpan</button></div>`);
+  modal(`<h3 class='font-bold text-lg'>Edit Penyewa</h3><label class='lbl'>Kamar</label><select id='e0' class='inp'>${opt}</select><label class='lbl'>Nama</label><input id='e2' class='inp' value='${esc(x.n)}'><label class='lbl'>No HP</label><input id='e4' class='inp' value='${esc(x.hp || '')}'><label class='lbl'>Tanggal mulai</label><input id='e7' type='date' class='inp' value='${esc(x.mulai || '')}'><label class='lbl'>Status</label><select id='e6' class='inp'><option value='Aktif' ${x.st == 'Aktif' ? 'selected' : ''}>Aktif</option><option value='Keluar' ${x.st == 'Keluar' ? 'selected' : ''}>Keluar</option></select><label class='lbl'>Tanggal keluar</label><input id='e10' type='date' class='inp' value='${esc(x.tglKeluar || '')}'>${x.kt ? `<div id='e_pvkt' class='mt-3'><img src='${x.kt}' class='w-24 rounded-xl'><button type='button' onclick='ePvHapus("kt")' class='text-xs font-bold bg-red-600 text-white px-3 py-2 rounded-lg mt-2'>Hapus foto KTP</button></div><input type='checkbox' id='e_hapuskt' class='hidden'>` : ''}<label class='lbl'>Ganti foto KTP (opsional)</label><input id='e5' type='file' accept='image/*' class='inp'>${x.fd ? `<div id='e_pvfd' class='mt-3'><img src='${x.fd}' class='w-24 rounded-xl'><button type='button' onclick='ePvHapus("fd")' class='text-xs font-bold bg-red-600 text-white px-3 py-2 rounded-lg mt-2'>Hapus foto diri</button></div><input type='checkbox' id='e_hapusfd' class='hidden'>` : ''}<label class='lbl'>Ganti foto diri (opsional)</label><input id='e8' type='file' accept='image/*' class='inp'><div class='flex gap-2 mt-4'><button onclick='tutup()' class='btn flex-1 bg-slate-100'>Batal</button><button onclick='SE2()' class='btn flex-1 bg-green-600 text-white'>Simpan</button></div>`);
+}
+
+// Tandai foto KTP/foto diri untuk dihapus saat Simpan, dan sembunyikan preview-nya
+function ePvHapus(jenis) {
+  const cb = $(jenis == 'kt' ? 'e_hapuskt' : 'e_hapusfd');
+  if (cb) cb.checked = true;
+  const pv = $(jenis == 'kt' ? 'e_pvkt' : 'e_pvfd');
+  if (pv) pv.classList.add('hidden');
 }
 
 async function SE2() {
@@ -181,12 +189,12 @@ async function SE2() {
   if (st == 'Aktif' && kamarTerisi(km, kos, eid)) return toast('Kamar ' + km + ' sudah terisi penyewa lain', true);
   const lama = P[eid];
   const lamaKos = lama.kos || (K.find(k => k.nm == lama.km) || {}).kos || 'Bina Asri';
-  let kt = ktTmp;
+  let kt = ($('e_hapuskt') && $('e_hapuskt').checked) ? '' : ktTmp;
   const f = $('e5').files[0];
   if (f) {
     try { kt = await kompres(f); } catch (e) { return toast(e.message, true); }
   }
-  let fd = fdTmp;
+  let fd = ($('e_hapusfd') && $('e_hapusfd').checked) ? '' : fdTmp;
   const fdf = $('e8').files[0];
   if (fdf) {
     try { fd = await kompres(fdf); } catch (e) { return toast(e.message, true); }
