@@ -104,7 +104,7 @@ function rDatabase() {
     el.innerHTML = `<div class='card text-center text-sm text-slate-500'>Tidak ada tagihan yang cocok.</div>`;
     return;
   }
-  const kolom = ['Nama', 'Kamar', 'Bulan', 'Tipe Sewa', 'Total', 'Sudah Dibayar', 'Sisa', 'Status', 'Tgl Lunas', 'Tgl Keluar', 'Aksi'];
+  const kolom = ['Nama', 'Kamar', 'Tgl Masuk', 'Tgl Keluar', 'Tipe Sewa', 'Bulan', 'Total', 'Sudah Dibayar', 'Sisa', 'Status', 'Tgl Lunas', 'Aksi'];
   // Kolom Nama dikunci di kiri saat tabel digeser ke samping
   const totalHal = Math.max(1, Math.ceil(urut.length / DB_PER));
   if (DB_HAL > totalHal) DB_HAL = totalHal;
@@ -122,14 +122,15 @@ function rDatabase() {
     return [
       esc(g.n),
       esc(g.km || '-'),
-      esc((BLN[g.b] || '') + ' ' + g.y),
+      p && p.mulai ? esc(fTgl(p.mulai)) : '-',
+      p && p.tglKeluar ? esc(fTgl(p.tglKeluar)) : '-',
       p ? esc(({ bulan: 'Bulanan', jam: 'Per jam', hari: 'Harian' }[tipeSewa(p)] || '-') + (tipeSewa(p) != 'bulan' && p.dur ? ', ' + p.dur + (tipeSewa(p) == 'jam' ? ' jam' : ' hari') : '')) : '-',
+      esc((BLN[g.b] || '') + ' ' + g.y),
       esc(rp(g.j)),
       esc(rp(g.u)),
       lunas ? '-' : `<span class='font-bold text-red-600'>${esc(rp(Math.max(0, g.j - g.u)))}</span>`,
       lunas ? `<span class='font-bold text-green-600'>LUNAS</span>` : `<span class='font-bold text-red-600'>BELUM</span>`,
       g.tglLunas ? esc(fTgl(g.tglLunas)) : '-',
-      p && p.tglKeluar ? esc(fTgl(p.tglKeluar)) : '-',
       aksi
     ];
   });
