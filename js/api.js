@@ -6,7 +6,8 @@ async function api(body) {
   const r = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30000)
   });
   if (!r.ok) throw new Error('Server error ' + r.status);
   return await r.json();
@@ -19,8 +20,38 @@ const SYNC = {
   gagal: ['bg-red-500', 'Gagal simpan']
 };
 
+// Overlay loading saat menyimpan ke spreadsheet. Muncul hanya jika proses lebih dari 400 ms.
+let loadTimer = null;
+function tampilLoading(on, teks) {
+  let el = document.getElementById('loadOverlay');
+  if (!el) {
+    if (!document.getElementById('spinStyle')) {
+      const st = document.createElement('style');
+      st.id = 'spinStyle';
+      st.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+      document.head.appendChild(st);
+    }
+    el = document.createElement('div');
+    el.id = 'loadOverlay';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;z-index:9999';
+    el.innerHTML = "<div id='loadTeks' style='background:#fff;border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:#334155;box-shadow:0 10px 30px rgba(0,0,0,.2)'><span style='width:20px;height:20px;border:3px solid #cbd5e1;border-top-color:#16a34a;border-radius:50%;animation:spin .8s linear infinite'></span><span id='loadTeksIsi'>Menyimpan ke spreadsheet...</span></div>";
+    document.body.appendChild(el);
+  }
+  const isi = document.getElementById('loadTeksIsi');
+  if (isi && teks) isi.textContent = teks;
+  else if (isi) isi.textContent = 'Menyimpan ke spreadsheet...';
+  if (on) {
+    if (!loadTimer && el.style.display != 'flex') loadTimer = setTimeout(() => { el.style.display = 'flex'; loadTimer = null; }, 400);
+  } else {
+    clearTimeout(loadTimer);
+    loadTimer = null;
+    el.style.display = 'none';
+  }
+}
+
 function setSync(s, msg) {
   syncState = s;
+  tampilLoading(s == 'simpan');
   const a = SYNC[s];
   const h = `<span class='inline-flex items-center gap-1.5 text-xs'><span class='w-2 h-2 rounded-full ${a[0]}'></span>${a[1]}</span>`;
   const muat = ` <button onclick='muatUlang(false)' class='underline text-xs ml-1'>Muat ulang</button>`;
@@ -69,6 +100,7 @@ async function muatUlang(otomatis) {
     if (!otomatis) toast('Simpan dulu perubahan yang masih menunggu', true);
     return;
   }
+  if (!otomatis) tampilLoading(true, 'Memuat data dari spreadsheet...');
   try {
     const r = await api({ action: 'load', token: TOKEN });
     if (r.auth === false) { keluarLogin('Sesi habis, silakan login lagi.'); return; }
@@ -83,6 +115,8 @@ async function muatUlang(otomatis) {
     if (!otomatis) toast('Data dimuat ulang');
   } catch (e) {
     if (!otomatis) toast('Gagal memuat ulang: ' + e.message, true);
+  } finally {
+    if (!otomatis) tampilLoading(false);
   }
 }
 
