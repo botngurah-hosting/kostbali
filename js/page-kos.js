@@ -51,7 +51,9 @@ function rKos() {
 
 // Kirim seluruh daftar kos ke server, lalu muat ulang tampilan
 async function simpanDaftarKos(daftarBaru) {
-  const r = await api({ action: 'kosSimpan', token: TOKEN, daftar: daftarBaru });
+  tampilLoading(true, 'Menyimpan data kos...');
+  let r;
+  try { r = await api({ action: 'kosSimpan', token: TOKEN, daftar: daftarBaru }); } finally { tampilLoading(false); }
   if (r.auth === false) { keluarLogin('Sesi habis, silakan login lagi.'); return false; }
   if (!r.ok) { toast(r.error || 'Gagal menyimpan kos', true); return false; }
   window.fotoGagalKos = Array.isArray(r.gagal) && r.gagal.length > 0;
