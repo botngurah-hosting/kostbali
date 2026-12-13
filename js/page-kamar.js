@@ -120,7 +120,15 @@ function editKamar(i) {
   eid = i;
   const k = K[i];
   const pilihKos = DAFTAR_KOS_DATA.map(o => `<option value='${esc(o.nm)}' ${(k.kos || 'Bina Asri') == o.nm ? 'selected' : ''}>${esc(o.nm)}</option>`).join('');
-  modal(`<h3 class='font-bold text-lg'>Edit Kamar</h3><label class='lbl'>No kamar</label><input id='e1' class='inp' value='${esc(k.nm)}'><label class='lbl'>Kos</label><select id='e4' class='inp'>${pilihKos}</select><label class='lbl'>Harga per bulan</label><input id='e3' inputmode='numeric' oninput='formatNominal(this)' class='inp' value='${fmtNominal(k.h)}'><label class='lbl'>Harga per jam (kosong = tidak melayani)</label><input id='e_hj' inputmode='numeric' oninput='formatNominal(this)' class='inp' value='${fmtNominal(k.hj || '')}'><label class='lbl'>Harga per hari (kosong = tidak melayani)</label><input id='e_hh' inputmode='numeric' oninput='formatNominal(this)' class='inp' value='${fmtNominal(k.hh || '')}'><label class='lbl'>Fasilitas</label><div class='mt-1 space-y-1'>${cbFas('fc_e', pecahFas(k.fasilitas))}</div><label class='lbl'>Foto kamar (maks 5, pilih file hanya jika ingin mengganti)</label>${[1, 2, 3, 4, 5].map(i => `<input id='ek_kf${i}' type='file' accept='image/*' class='inp mt-2'>`).join('')}<label class='flex items-center gap-2 text-sm mt-4'><input id='e_nonaktif' type='checkbox' ${k.nonaktif == '1' ? 'checked' : ''}><span>Nonaktifkan kamar (tidak bisa dibooking sementara)</span></label><div class='flex gap-2 mt-4'><button onclick='tutup()' class='btn flex-1 bg-slate-100'>Batal</button><button onclick='SE()' class='btn flex-1 bg-green-600 text-white'>Simpan</button></div>`);
+  modal(`<h3 class='font-bold text-lg'>Edit Kamar</h3><label class='lbl'>No kamar</label><input id='e1' class='inp' value='${esc(k.nm)}'><label class='lbl'>Kos</label><select id='e4' class='inp'>${pilihKos}</select><label class='lbl'>Harga per bulan</label><input id='e3' inputmode='numeric' oninput='formatNominal(this)' class='inp' value='${fmtNominal(k.h)}'><label class='lbl'>Harga per jam (kosong = tidak melayani)</label><input id='e_hj' inputmode='numeric' oninput='formatNominal(this)' class='inp' value='${fmtNominal(k.hj || '')}'><label class='lbl'>Harga per hari (kosong = tidak melayani)</label><input id='e_hh' inputmode='numeric' oninput='formatNominal(this)' class='inp' value='${fmtNominal(k.hh || '')}'><label class='lbl'>Fasilitas</label><div class='mt-1 space-y-1'>${cbFas('fc_e', pecahFas(k.fasilitas))}</div><label class='lbl'>Foto kamar (maks 5, pilih file hanya jika ingin mengganti)</label>${[1, 2, 3, 4, 5].map(i => `<div class='mt-3 pt-3 border-t border-slate-200'><p class='text-xs font-semibold text-slate-500'>Foto ${i}</p>${k['foto' + i] ? `<div id='ek_kpv${i}' class='flex items-center gap-3 mt-2'><img src='${esc(k['foto' + i])}' class='w-20 h-20 object-cover rounded-lg border'><button type='button' onclick='ekKHapusFoto(${i})' class='text-xs font-bold bg-red-600 text-white px-3 py-2 rounded-lg'>Hapus foto</button></div>` : ''}<input id='ek_kf${i}' type='file' accept='image/*' class='inp mt-2'><input type='checkbox' id='ek_khapus${i}' class='hidden'></div>`).join('')}<label class='flex items-center gap-2 text-sm mt-4'><input id='e_nonaktif' type='checkbox' ${k.nonaktif == '1' ? 'checked' : ''}><span>Nonaktifkan kamar (tidak bisa dibooking sementara)</span></label><div class='flex gap-2 mt-4'><button onclick='tutup()' class='btn flex-1 bg-slate-100'>Batal</button><button onclick='SE()' class='btn flex-1 bg-green-600 text-white'>Simpan</button></div>`);
+}
+
+// Tandai foto kamar untuk dihapus saat Simpan, dan sembunyikan preview-nya
+function ekKHapusFoto(n) {
+  const cb = $('ek_khapus' + n);
+  if (cb) cb.checked = true;
+  const pv = $('ek_kpv' + n);
+  if (pv) pv.classList.add('hidden');
 }
 
 async function SE() {
@@ -129,7 +137,8 @@ async function SE() {
   const kf = [];
   for (const i of [1, 2, 3, 4, 5]) {
     const file = $('ek_kf' + i).files[0];
-    kf.push(file ? await fileFotoKos(file) : (K[eid]['foto' + i] || ''));
+    const hapus = $('ek_khapus' + i) && $('ek_khapus' + i).checked;
+    kf.push(file ? await fileFotoKos(file) : (hapus ? '' : (K[eid]['foto' + i] || '')));
   }
   const lama = K[eid].nm, kosLama = K[eid].kos || 'Bina Asri';
   const namaP = P.filter(p => p.km == lama && (!p.kos || p.kos == kosLama)).map(p => p.n);
